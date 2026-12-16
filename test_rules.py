@@ -1,41 +1,39 @@
-from rules import can_approve_request
+from rules import check_leave, check_loan, validate_request
 
 
-def test_manager_can_approve_valid_amount():
+def test_leave_approved_for_active_employee():
     # Arrange
-    role = "manager"
-    amount = 500.0
+    emp = {"is_active": True, "leave_balance": 10}
     # Act
-    result = can_approve_request(role, amount)
+    approved, message = check_leave(emp, 5)
     # Assert
-    assert result is True
+    assert approved is True
 
 
-def test_employee_cannot_approve():
+def test_leave_rejected_when_days_exceed_balance():
     # Arrange
-    role = "employee"
-    amount = 500.0
+    emp = {"is_active": True, "leave_balance": 10}
     # Act
-    result = can_approve_request(role, amount)
+    approved, message = check_leave(emp, 15)
     # Assert
-    assert result is False
+    assert approved is False
 
 
-def test_negative_amount_returns_false():
+def test_loan_approved_when_installment_is_low():
     # Arrange
-    role = "manager"
-    amount = -100.0
+    emp = {"is_active": True, "service_months": 12,
+           "has_active_loan": False, "salary": 10000}
     # Act
-    result = can_approve_request(role, amount)
+    approved, message = check_loan(emp, 6000, 12)
     # Assert
-    assert result is False
+    assert approved is True
 
 
-def test_empty_role_returns_false():
+def test_unknown_request_type_is_rejected():
     # Arrange
-    role = ""
-    amount = 500.0
+    emp = {"is_active": True}
+    req = {"type": "bonus"}
     # Act
-    result = can_approve_request(role, amount)
+    approved, message = validate_request(emp, req)
     # Assert
-    assert result is False
+    assert approved is False
