@@ -1,4 +1,3 @@
-python
 from rules import can_approve_request
 
 
